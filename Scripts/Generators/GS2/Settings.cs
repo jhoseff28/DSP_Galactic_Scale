@@ -200,6 +200,9 @@ namespace GalacticScale.Generators
             preferences.Set("galaxyDensity", 5);
             preferences.Set("defaultStarCount", 64);
             preferences.Set("starSizeMulti", 1);
+            preferences.Set("brownDwarfRate", 0);
+            preferences.Set("supergiantRate", 0);
+            preferences.Set("hypergiantShare", 20);
             preferences.Set("binaryChance", 0);
             preferences.Set("birthPlanetSize", 200);
             preferences.Set("birthDarkFogSystem", true);
@@ -488,6 +491,9 @@ namespace GalacticScale.Generators
             AddSpacer(gOptions);
             UI.Add("galaxyDensity", gOptions.Add(GSUI.Slider("Galaxy Spread".Translate(), 1, 5, 20, "galaxyDensity", null, "Lower = Stars are closer to each other. Default is 5".Translate())));
             UI.Add("defaultStarCount", gOptions.Add(GSUI.Slider("Default StarCount".Translate(), 1, 64, 1024, "defaultStarCount", DefaultStarCountCallback, "How many stars should the slider default to".Translate())));
+            UI.Add("brownDwarfRate", gOptions.Add(GSUI.Slider("Brown dwarfs (%)".Translate(), 0, 0, 100, "brownDwarfRate", null, "Share of primary M stars converted to brown dwarfs.".Translate())));
+            UI.Add("supergiantRate", gOptions.Add(GSUI.Slider("Supergiants (%)".Translate(), 0, 0, 100, "supergiantRate", null, "Share of red and blue primary giants promoted to supergiants or hypergiants.".Translate())));
+            UI.Add("hypergiantShare", gOptions.Add(GSUI.Slider("Hypergiant share (%)".Translate(), 0, 20, 100, "hypergiantShare", null, "Fraction of promoted giants that become hypergiants.".Translate())));
             UI.Add("starSizeMulti", gOptions.Add(GSUI.Slider("Star Size Multiplier".Translate(), 0.5f, 1f, 20, 0.5f, "starSizeMulti", null, "GS2 can safely support x5, use higher at your own risk.".Translate())));
             UI.Add("luminosityBoost", gOptions.Add(GSUI.Slider("Luminosity Multiplier".Translate(), 0, 0, 10, .25f, "luminosityBoost", LuminosityBoostCallback, "Increase the luminosity of all stars by this multiplier".Translate(), "Default".Translate())));
             UI.Add("vanillaStarNames", gOptions.Add(GSUI.Checkbox("Use Vanilla Star Names".Translate(), false, "vanillaStarNames", null, "Use DSP's Name Generator".Translate())));

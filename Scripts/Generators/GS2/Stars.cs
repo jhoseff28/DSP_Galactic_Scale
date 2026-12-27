@@ -64,6 +64,7 @@ namespace GalacticScale.Generators
                 if (star.Type != EStarType.BlackHole) star.radius *= preferences.GetFloat("starSizeMulti", 10f);
                 if (star.Type == EStarType.BlackHole && preferences.GetFloat("starSizeMulti", 10f) < 2.01f)
                     star.radius *= preferences.GetFloat("starSizeMulti", 2f);
+                StellarVariants.Apply(star, preferences);
                 // star.dysonRadius =
                 //     star.dysonRadius * Mathf.Clamp(preferences.GetFloat("starSizeMulti", 10f), 0.5f, 100f);
 
