@@ -46,7 +46,9 @@ namespace GalacticScale.Generators
                 {
                     var q = lower + (upper - lower) * (0.12 + 0.76 * rng.NextDouble());
                     var minRequired = Math.Max(minE, (target - q) / (target + q));
-                    var cap = edge * 3 + 1;
+                    // An inner orbit close to the system edge may need a larger
+                    // apoapsis to satisfy the minimum eccentricity of long paths.
+                    var cap = Math.Max(edge * 3 + 1, upper * (1 + minE) / (1 - minE) + margin);
                     var maxAllowed = Math.Min(maxE, (cap - q) / (cap + q));
                     if (minRequired <= maxAllowed)
                     {
