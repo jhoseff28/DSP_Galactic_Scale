@@ -197,6 +197,9 @@ namespace GalacticScale.Generators
             preferences.Set("allowResonances", true);
             preferences.Set("cometsEnabled", false);
             preferences.Set("cometChance", 0);
+            preferences.Set("clusterShape", 0);
+            preferences.Set("clusterDiameter", 0);
+            preferences.Set("centralBlackHole", false);
             preferences.Set("galaxyDensity", 5);
             preferences.Set("defaultStarCount", 64);
             preferences.Set("starSizeMulti", 1);
@@ -486,6 +489,14 @@ namespace GalacticScale.Generators
         {
             var gOptions = new GSOptions();
             AddSpacer(gOptions);
+            var shapes = new List<string> { "Default".Translate(), "Disk".Translate(), "Spiral (2 arms)".Translate(),
+                "Spiral (4 arms)".Translate(), "Spiral (6 arms)".Translate() };
+            UI.Add("clusterShape", gOptions.Add(GSUI.Combobox("Cluster shape".Translate(), shapes, 0,
+                "clusterShape", null, "Default keeps the original galaxy layout.".Translate())));
+            UI.Add("clusterDiameter", gOptions.Add(GSUI.Slider("Target diameter (ly)".Translate(), 0, 0, 500,
+                "clusterDiameter", null, "Disk and spiral layouts only. Zero selects automatic sizing. Dense layouts expand to keep systems apart.".Translate())));
+            UI.Add("centralBlackHole", gOptions.Add(GSUI.Checkbox("Central Sagittarius A*".Translate(), false,
+                "centralBlackHole", null, "Reserve one star in a disk or spiral for a central black hole without planets. Requires a free slot after minimum star counts.".Translate())));
             UI.Add("galaxyDensity", gOptions.Add(GSUI.Slider("Galaxy Spread".Translate(), 1, 5, 20, "galaxyDensity", null, "Lower = Stars are closer to each other. Default is 5".Translate())));
             UI.Add("defaultStarCount", gOptions.Add(GSUI.Slider("Default StarCount".Translate(), 1, 64, 1024, "defaultStarCount", DefaultStarCountCallback, "How many stars should the slider default to".Translate())));
             UI.Add("starSizeMulti", gOptions.Add(GSUI.Slider("Star Size Multiplier".Translate(), 0.5f, 1f, 20, 0.5f, "starSizeMulti", null, "GS2 can safely support x5, use higher at your own risk.".Translate())));

@@ -82,7 +82,17 @@ namespace GalacticScale.Generators
             CalculateFrequencies();
             Log($"Frequencies Calculated: {highStopwatch.duration:F5}");
             highStopwatch.Begin();
-            GenerateStars(starCount);
+            var shape = preferences.GetInt("clusterShape", 0);
+            var customLayout = shape >= 1 && shape <= 4 && starCount > 1;
+            var reserveCore = customLayout && preferences.GetBool("centralBlackHole", false)
+                && starCount > _forcedStars.Count;
+            GenerateStars(reserveCore ? starCount - 1 : starCount);
+            if (reserveCore)
+            {
+                // GSStar treats a zero position as unassigned except at index zero.
+                GSSettings.Stars.Insert(0, new GSStar(GSSettings.Seed, "Sagittarius A*", ESpectrType.X,
+                    EStarType.BlackHole, new GSPlanets()) { Decorative = true, position = VectorLF3.zero });
+            }
             Log($"Stars Generated: {highStopwatch.duration:F5}");
             // GenerateOrbits();
             highStopwatch.Begin();
@@ -138,6 +148,9 @@ namespace GalacticScale.Generators
                 if (!star.Decorative && preferences.GetBool("cometsEnabled") && random.NextPick(preferences.GetFloat("cometChance", 0) / 100f) && star.bodyCount < 99)
                     // GS2.Warn($"{preferences.GetFloat("cometChance", 0) / 100f} {random.NextPick(preferences.GetFloat("cometChance", 0) / 100f)}");
                     CreateComet(star);
+            if (customLayout)
+                ClusterLayout.Apply(GSSettings.Stars, GSSettings.Seed, shape,
+                    preferences.GetInt("clusterDiameter", 0), minDistance, reserveCore);
             Log($"Finished in : {highStopwatch.duration:F5}");
         }
 
