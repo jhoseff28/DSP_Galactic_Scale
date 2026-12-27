@@ -62,8 +62,13 @@ namespace GalacticScale.Generators
             if (star.Planets.Count > 0) comet.OrbitRadius = star.Planets[star.Planets.Count - 1].OrbitRadius + 0.5f;
             else return;
             comet.Luminosity = 0f;
-            EllipticalOrbits.AssignGeneratedCometElements(star, comet,
-                preferences.GetFloat("maxOrbitEccentricity", 0f), preferences.GetFloat("orbitSpacing", 0.05f));
+            var profile = preferences.GetInt("cometProfile", 0);
+            var spacing = preferences.GetFloat("orbitSpacing", 0.05f);
+            if (profile >= 1 && profile <= 4)
+                CometOrbits.Assign(star, comet, profile, CalculateMinimumOrbit(star), spacing);
+            else
+                EllipticalOrbits.AssignGeneratedCometElements(star, comet,
+                    preferences.GetFloat("maxOrbitEccentricity", 0f), spacing);
             comet.OrbitalPeriod = Utils.CalculateOrbitPeriod(comet.OrbitRadius);
             star.Planets.Add(comet);
         }

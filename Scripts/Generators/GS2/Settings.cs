@@ -195,6 +195,7 @@ namespace GalacticScale.Generators
             preferences.Set("rotationMulti", 1f);
             preferences.Set("innerPlanetDistance", 1f);
             preferences.Set("allowResonances", true);
+            preferences.Set("cometProfile", 0);
             preferences.Set("cometsEnabled", false);
             preferences.Set("cometChance", 0);
             preferences.Set("galaxyDensity", 5);
@@ -365,6 +366,10 @@ namespace GalacticScale.Generators
             UI.Add("chanceGas", sOptions.Add(GSUI.Slider("Chance Gas".Translate(), 0, 20, 99, "chanceGas", GasChanceCallback, "% Chance of a planet being a Gas Giant".Translate())));
             UI.Add("chanceMoon", sOptions.Add(GSUI.Slider("Chance Moon".Translate(), 0, 20, 99, "chanceMoon", MoonChanceCallback, "% Chance of a rocky planet being a moon".Translate())));
             UI.Add("cometsEnabled", sOptions.Add(GSUI.Checkbox("Enable Comets".Translate(), false, "cometsEnabled", null, "Star has a small planetoid with a random rare resource".Translate())));
+            var cometProfiles = new List<string> { "Default".Translate(), "Mixed".Translate(),
+                "Exterior".Translate(), "Inner crossing".Translate(), "Long period".Translate() };
+            UI.Add("cometProfile", sOptions.Add(GSUI.Combobox("Comet orbits".Translate(), cometProfiles, 0,
+                "cometProfile", null, "Custom profiles use independent eccentricity. Crossing paths can pass through planetary orbits. Tight systems use exterior paths.".Translate())));
             UI.Add("cometChance", sOptions.Add(GSUI.Slider("Comet Chance".Translate(), 0, 0, 100, "cometChance", null, "% Chance of a star spawning a comet".Translate())));
             UI.Add("hzOverride", sOptions.Add(GSUI.Checkbox("Override Habitable Zone".Translate(), false, "hzOverride", HzOverrideCallback, "Enable the slider below".Translate())));
             UI.Add("hz", sOptions.Add(GSUI.RangeSlider("Habitable Zone".Translate(), 0, preferences.GetFloatFloat("hz", new FloatPair(0, 1)).low, preferences.GetFloatFloat("hz", new FloatPair(0, 3)).high, 100, 0.01f, "hz", null, HzLowCallback, HzHighCallback, "Force habitable zone between these distances".Translate())));
