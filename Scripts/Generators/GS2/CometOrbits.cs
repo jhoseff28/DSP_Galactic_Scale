@@ -32,15 +32,30 @@ namespace GalacticScale.Generators
 
             if (profile != 2 && inner > floor && !double.IsInfinity(inner))
             {
-                var q = floor + (inner - floor) * (0.12 + 0.55 * rng.NextDouble());
+                // Choose a periapsis from the feasible interval first, then an
+                // eccentricity that actually reaches the selected orbital region.
+                // Keep a small margin for conversion to the game's float elements.
                 var target = profile == 3 ? inner + 0.08 : edge + 0.48;
-                var e = profile == 3 ? 0.30 + 0.35 * rng.NextDouble() : 0.70 + 0.25 * rng.NextDouble();
-                var ratio = (1 + e) / (1 - e);
-                q = Math.Max(q, target / ratio);
-                var far = Math.Min(q * ratio, edge * 3 + 1);
-                // Keep periapsis inside the first orbit or use the exterior fallback.
-                if (q < inner && far > inner)
-                    return ((q + far) * 0.5, (far - q) / (far + q));
+                var minE = profile == 3 ? 0.30 : 0.70;
+                var maxE = profile == 3 ? 0.65 : 0.95;
+                var maximumRatio = (1 + maxE) / (1 - maxE);
+                var margin = Math.Max(1e-6, inner * 1e-5);
+                var lower = Math.Max(floor + margin, target / maximumRatio);
+                var upper = inner - margin;
+                if (lower < upper)
+                {
+                    var q = lower + (upper - lower) * (0.12 + 0.76 * rng.NextDouble());
+                    var minRequired = Math.Max(minE, (target - q) / (target + q));
+                    var cap = edge * 3 + 1;
+                    var maxAllowed = Math.Min(maxE, (cap - q) / (cap + q));
+                    if (minRequired <= maxAllowed)
+                    {
+                        var e = minRequired + (maxAllowed - minRequired) * rng.NextDouble();
+                        return (q / (1 - e), e);
+                    }
+                }
+                // Exterior fallback only when the requested crossing is
+                // geometrically infeasible within the eccentricity limits.
             }
 
             var exterior = 0.04 + 0.16 * rng.NextDouble();
