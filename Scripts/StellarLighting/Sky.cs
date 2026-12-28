@@ -151,7 +151,11 @@ namespace GalacticScale.StellarLighting
             double total = Math.Max(0, h) * f;
             double blocked = total * loss;
             if (planet != p) { planet = p; direction = primary; }
-            var daylight = new Daylight { Reference = f, Exposure = 1 };
+            // Native lighting treats the host sun as full intensity at any
+            // distance. Group sources instead use a 1 AU, unit-luminosity
+            // reference so very distant companions cannot become full daylight.
+            double available = f * (1 - loss) * Math.Max(0, Math.Min(1, h / .05));
+            var daylight = new Daylight { Reference = group == null ? f : Math.Max(1, f), Exposure = 1 };
             for (int i = 0; i < (group?.Ids.Length ?? 1); i++)
             {
                 var companion = group == null ? other : p.galaxy.stars[group.Ids[i]];
@@ -162,11 +166,18 @@ namespace GalacticScale.StellarLighting
                 if (k <= 0) continue;
                 var g = Flux(group == null ? share : companion.luminosity, b.magnitude);
                 var otherLoss = eclipses ? Coverage(p, companion) : 0;
+                available += g * (1 - otherLoss) * Math.Min(1, k / .05);
                 total += k * g;
                 blocked += k * g * otherLoss;
                 daylight.Add(companion.id, -1, secondary, k, g * (1 - otherLoss));
             }
             var dim = total > 0 ? blocked / total : loss;
+            if (group != null)
+            {
+                // Dim the native primary light to the summed, unoccluded flux.
+                // Eclipse dimming is already included in 'available'.
+                dim = 1 - Math.Max(0, Math.Min(1, available));
+            }
             var effective = h > 0 ? h * (1 - loss) : h;
             var target = daylight.Height(effective);
             bool useOther = target > effective + 1e-5;

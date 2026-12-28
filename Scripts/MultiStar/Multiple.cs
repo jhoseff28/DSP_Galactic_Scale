@@ -12,7 +12,7 @@ namespace GalacticScale.MultiStar
     internal sealed class Group
     {
         internal readonly int[] Ids;
-        internal readonly Architecture Motion;
+        internal Architecture Motion;
         internal VectorLF3 Centre;
         internal double Time;
         internal PlanetData[] Visible;
@@ -29,6 +29,27 @@ namespace GalacticScale.MultiStar
             var stars = Ids.Select(i => GSSettings.Stars[i]).ToArray();
             Motion.Fit(stars.Select(s=>Math.Max(.01,s.mass)).ToArray(), stars.Select(Radius).ToArray(),
                 (slot, floor) => Math.Max(floor, stars[slot].SystemRadius) + .08, frozen);
+        }
+        // Fit several valid hierarchical arrangements after planet generation.
+        // Keep the smallest envelope while preserving every planet's clearance.
+        internal void Compact(int seed)
+        {
+            if (Ids.Length <= 2 || Motion.Circular || Motion.Common) return;
+            var stars = Ids.Select(i => GSSettings.Stars[i]).ToArray();
+            var mass = stars.Select(s => Math.Max(.01, s.mass)).ToArray();
+            var radius = stars.Select(Radius).ToArray();
+            var random = new System.Random(seed);
+            var best = Motion;
+            for (int attempt = 0; attempt < 48; attempt++)
+            {
+                var nodes = Architecture.Plan(Ids.Length, random).Nodes;
+                foreach (var node in nodes) node.Owner = -1;
+                for (int j = 0; j < Ids.Length; j++) nodes[j].Owner = j;
+                var candidate = new Architecture(Ids.Length, nodes);
+                candidate.Fit(mass, radius, (slot, floor) => Math.Max(floor, stars[slot].SystemRadius) + .08);
+                if (candidate.Extent < best.Extent) best = candidate;
+            }
+            Motion = best;
         }
         VectorLF3 Pos(Point p)=>Centre+new VectorLF3(p.X/60,p.Y/60,p.Z/60);
         internal VectorLF3 NodeU(int node)=>Pos(now[node])*2400000.0;
@@ -226,6 +247,7 @@ namespace GalacticScale.MultiStar
             foreach(var group in Groups)
             {
                 group.Fit();
+                group.Compact(GS2.Random.Mix(GSSettings.Seed, group.Ids[0], 99173));
                 var centre=stars[group.Ids[0]].position;
                 var radius=(group.Motion.Extent+2.25)/60;
                 // Search locally before expanding the cluster. A single remote comet
